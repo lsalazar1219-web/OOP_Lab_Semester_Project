@@ -2,7 +2,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -19,9 +18,23 @@ public class Main {
          * execution.
          * */
         Scanner scanner = new Scanner(System.in);
+        MenuReader menuReader = new MenuReader(scanner);
+        ArticleProcessor articleProcessor = new ArticleProcessor();
         mainMenuLoop:
         while (true) {
-            String menuCommand = readChoice(scanner,
+            String articleSetCommand = menuReader.readChoice(
+                    "\nChoose article set:\n" +
+                            "1. Existing articles\n" +
+                            "2. New articles",
+                    "1", "2");
+            if (articleSetCommand == null) {
+                break;
+            }
+            Path articlesDirectory = Path.of("src",
+                    articleSetCommand.equals("1") ? "articles" : "newarticles")
+                    .toAbsolutePath().normalize();
+
+            String menuCommand = menuReader.readChoice(
                     "\nMain menu:\n" +
                             "1. Statistics on 1 article\n" +
                             "2. Statistics on all articles",
@@ -30,7 +43,7 @@ public class Main {
                 break;
             }
             if (menuCommand.equals("2")) {
-                String allArticlesCommand = readChoice(scanner,
+                String allArticlesCommand = menuReader.readChoice(
                         "\nStatistics on all articles:\n" +
                                 "1. Richest vocabulary\n" +
                                 "2. Top ten words in each article\n" +
@@ -43,18 +56,18 @@ public class Main {
                 }
                 switch (allArticlesCommand) {
                     case "1":
-                        new RichestVocabulary().printRichestVocabulary();
+                        new RichestVocabulary().printRichestVocabulary(articlesDirectory);
                         break;
                     case "2":
-                        new TopTenWords().printTopTenWordsForAllArticles();
+                        new TopTenWords().printTopTenWordsForAllArticles(articlesDirectory);
                         break;
                     case "3":
-                        new PositiveOrNegative().analyzeAllArticles();
+                        new PositiveOrNegative().analyzeAllArticles(articlesDirectory);
                         break;
                     case "4":
-                        new RichestVocabulary().printRichestVocabulary();
-                        new TopTenWords().printTopTenWordsForAllArticles();
-                        new PositiveOrNegative().analyzeAllArticles();
+                        new RichestVocabulary().printRichestVocabulary(articlesDirectory);
+                        new TopTenWords().printTopTenWordsForAllArticles(articlesDirectory);
+                        new PositiveOrNegative().analyzeAllArticles(articlesDirectory);
                         break;
                     case "5":
                         break;
@@ -64,11 +77,6 @@ public class Main {
 
             articleLoop:
             while (true) {
-                // Initialize TextToArray object and String array which the object will return.
-                TextToArray textToArray = new TextToArray();
-                String[] articleArray;
-                ArrayList<String> articleWords;
-
                 // Read the user-inputted file and use TextToArray + ArticleCleanUp
                 // to prepare the article for analysis.
                 System.out.println("Enter file_name of article (or 0 to return to main menu):");
@@ -84,35 +92,32 @@ public class Main {
                     continue articleLoop;
                 }
 
-                Path articlesDirectory = Path.of("src", "articles").toAbsolutePath().normalize();
                 Path articlePath;
                 try {
                     articlePath = articlesDirectory.resolve(fileName).normalize();
                 } catch (InvalidPathException e) {
-                    System.out.println("Invalid file name. Enter a file from src/articles.");
+                    System.out.println("Invalid file name. Enter a file from " +
+                            articlesDirectory + ".");
                     continue articleLoop;
                 }
                 if (!articlePath.startsWith(articlesDirectory) || !Files.isRegularFile(articlePath)) {
-                    System.out.println("Article file not found. Enter a file from src/articles.");
+                    System.out.println("Article file not found. Enter a file from " +
+                            articlesDirectory + ".");
                     continue articleLoop;
                 }
 
+                ArticleAnalysis articleAnalyzer;
                 try {
-                    articleArray = textToArray.convertTextToArray(fileName);
+                    articleAnalyzer = articleProcessor.prepareArticle(fileName, articlesDirectory);
                 } catch (IOException e) {
                     System.out.println("Unable to read article file. Please enter another file name.");
                     continue articleLoop;
                 }
-                ArticleCleanUp articleCleaner = new ArticleCleanUp(articleArray);
-                articleWords = articleCleaner.clean_article();
-
-                // Initialize the ArticleAnalysis object that will calculate article statistics.
-                ArticleAnalysis articleAnalyzer = new ArticleAnalysis(articleWords);
 
                 // Allow user choice in what statistics are calculated.
                 samearticleloop:
                 while (true) {
-                    String statisticsCommand = readChoice(scanner,
+                    String statisticsCommand = menuReader.readChoice(
                             "\nEnter action for statistics:\n" +
                                     "1. Number of words\n" +
                                     "2. Number of unique words\n" +
@@ -146,7 +151,7 @@ public class Main {
                     // previous menu and enter a new article.
                     // Or quit.
                     while (true) {
-                        String nextCommand = readChoice(scanner,
+                        String nextCommand = menuReader.readChoice(
                                 "\nEnter next action:\n" +
                                         "1. Another statistic on same article\n" +
                                         "2. To a different article\n" +
@@ -170,24 +175,6 @@ public class Main {
                     }
                 }
             }
-        }
-    }
-
-    private static String readChoice(Scanner scanner, String prompt, String... validChoices) {
-        while (true) {
-            System.out.println(prompt);
-            if (!scanner.hasNextLine()) {
-                return null;
-            }
-
-            String choice = scanner.nextLine().trim();
-            for (String validChoice : validChoices) {
-                if (choice.equals(validChoice)) {
-                    return choice;
-                }
-            }
-            System.out.println("Invalid choice. Enter one of: " +
-                    String.join(", ", validChoices) + ".");
         }
     }
 }

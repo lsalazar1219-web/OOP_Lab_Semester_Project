@@ -2,17 +2,27 @@ Project Description:
 
 This project analyzes an article after removing stop words. It reports the total and unique word counts and ranks word frequencies. Words are lowercased before stop-word removal and analysis.
 
-Opening the program runs the Main class. When you run it, press 1 for stats on one article and 2 for stats on all articles. Pressing 2 opens a second menu where you can press 1 for the richest vocabulary, 2 for the ten most frequent words in each article, 3 for positive or negative classification, or 4 to run all three. Choose. Multi-article options analyze the files in src/articles, excluding stopwords.txt in the analysis. Pressing 3 for positive/negative testing subtracts negative-word matches from positive-word matches, and the results are shown. The word lists in src/positiveornegative are lists of basic positive and negative vocabulary.
+Opening the program runs the Main class. Choose whether to analyze the existing articles in src/articles or the new articles in src/newarticles. Then press 1 for stats on one article and 2 for stats on all articles. Pressing 2 opens a second menu where you can press 1 for the richest vocabulary, 2 for the ten most frequent words in each article, 3 for positive or negative classification, or 4 to run all three. Return to the article-set menu to switch between the two collections. Multi-article options analyze the selected article folder, excluding stopwords.txt in the analysis. Pressing 3 for positive/negative testing subtracts negative-word matches from positive-word matches, and the results are shown. The word lists in src/positiveornegative are lists of basic positive and negative vocabulary.
 
 ```mermaid
 classDiagram
     class Main {
         +main() throws Exception
-        -readChoice(scanner: Scanner, prompt: String, validChoices: String[]): String
+    }
+
+    class MenuReader {
+        -scanner: Scanner
+        +MenuReader(scanner: Scanner)
+        +readChoice(prompt: String, validChoices: String...): String
+    }
+
+    class ArticleProcessor {
+        +prepareArticle(fileName: String, articlesDirectory: Path): ArticleAnalysis throws IOException
     }
 
     class TextToArray {
         +convertTextToArray(file_name: String): String[] throws IOException
+        +convertTextToArray(file_name: String, articlesDirectory: Path): String[] throws IOException
     }
 
     class ArticleCleanUp {
@@ -31,25 +41,30 @@ classDiagram
 
     class RichestVocabulary {
         +printRichestVocabulary(): void throws IOException
+        +printRichestVocabulary(articlesDirectory: Path): void throws IOException
     }
 
     class TopTenWords {
         +printTopTenWordsForAllArticles(): void throws IOException
+        +printTopTenWordsForAllArticles(articlesDirectory: Path): void throws IOException
     }
 
     class PositiveOrNegative {
         +analyzeAllArticles(): void throws IOException
+        +analyzeAllArticles(articlesDirectory: Path): void throws IOException
         -loadWords(fileName: String): Set~String~ throws IOException
     }
 
-    Main ..> Scanner : reads menu input
-    Main ..> TextToArray : reads selected article
-    Main ..> ArticleCleanUp : cleans article words
+    Main ..> MenuReader : reads menu input
+    Main ..> ArticleProcessor : prepares selected article
     Main ..> ArticleAnalysis : analyzes cleaned words and displays statistics
     Main ..> RichestVocabulary : compares all articles
     Main ..> TopTenWords : prints most frequent words in all articles
     Main ..> PositiveOrNegative : classifies all articles
 
+    ArticleProcessor ..> TextToArray : reads selected article
+    ArticleProcessor ..> ArticleCleanUp : removes stop words
+    ArticleProcessor ..> ArticleAnalysis : returns prepared article analyzer
     ArticleCleanUp ..> TextToArray : reads stopwords file
     RichestVocabulary ..> TextToArray : reads article files
     RichestVocabulary ..> ArticleCleanUp : removes stop words
@@ -85,3 +100,14 @@ Milestone 2:
 Louis: added the new classes and functionality, such as RichestVocabulary, PositiveOrNegative, and TopTenWords.
 
 John:
+
+
+Milestone 3:
+
+Louis: added new milestones
+
+I added two new classes to refactor the project. The MenuReader.java class handles choosing an option in
+the menu. The ArticleProcessor.java class prepares an article for analysis by removing the stop-words and
+returning an ArticleAnalysis type object that can be analyzed.
+
+John: helped with the project.

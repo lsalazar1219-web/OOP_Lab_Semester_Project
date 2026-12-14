@@ -8,21 +8,26 @@ import java.util.Set;
 
 public class PositiveOrNegative {
     public void analyzeAllArticles() throws IOException {
+        analyzeAllArticles(Path.of("src", "articles"));
+    }
+
+    public void analyzeAllArticles(Path articlesDirectory) throws IOException {
         Set<String> positiveWords = loadWords("positive.txt");
         Set<String> negativeWords = loadWords("negative.txt");
-        File[] articleFiles = new File("src/articles").listFiles(file ->
+        File[] articleFiles = articlesDirectory.toFile().listFiles(file ->
                 file.isFile()
                         && file.getName().endsWith(".txt")
                         && !file.getName().equalsIgnoreCase("stopwords.txt"));
 
         if (articleFiles == null) {
-            throw new IOException("Unable to read article files from src/articles.");
+            throw new IOException("Unable to read article files from " + articlesDirectory + ".");
         }
 
         System.out.println("\nArticle classification (positive words - negative words):");
         TextToArray textToArray = new TextToArray();
         for (File articleFile : articleFiles) {
-            String[] words = textToArray.convertTextToArray(articleFile.getName());
+            String[] words = textToArray.convertTextToArray(
+                    articleFile.getName(), articlesDirectory);
             int positiveCount = 0;
             int negativeCount = 0;
 

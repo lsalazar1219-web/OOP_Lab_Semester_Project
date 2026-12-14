@@ -1,20 +1,24 @@
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 
 public class RichestVocabulary {
     public void printRichestVocabulary() throws IOException {
-        File articlesDirectory = new File("src/articles");
-        File[] articleFiles = articlesDirectory.listFiles(file ->
+        printRichestVocabulary(Path.of("src", "articles"));
+    }
+
+    public void printRichestVocabulary(Path articlesDirectory) throws IOException {
+        File[] articleFiles = articlesDirectory.toFile().listFiles(file ->
                 file.isFile()
                         && file.getName().endsWith(".txt")
                         && !file.getName().equalsIgnoreCase("stopwords.txt"));
 
         if (articleFiles == null) {
-            throw new IOException("Unable to read article files from src/articles.");
+            throw new IOException("Unable to read article files from " + articlesDirectory + ".");
         }
         if (articleFiles.length == 0) {
-            System.out.println("No article text files were found in src/articles.");
+            System.out.println("No article text files were found in " + articlesDirectory + ".");
             return;
         }
 
@@ -24,7 +28,8 @@ public class RichestVocabulary {
         TextToArray textToArray = new TextToArray();
 
         for (File articleFile : articleFiles) {
-            String[] articleWords = textToArray.convertTextToArray(articleFile.getName());
+            String[] articleWords = textToArray.convertTextToArray(
+                    articleFile.getName(), articlesDirectory);
             ArrayList<String> cleanedWords = new ArticleCleanUp(articleWords).clean_article();
             int uniqueWordCount = new ArticleAnalysis(cleanedWords).getUniqueWordCount();
 

@@ -1,18 +1,20 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+
 public class TextToArray {
 
     public String[] convertTextToArray(String file_name) throws IOException {
+        return convertTextToArray(file_name, Path.of("src", "articles"));
+    }
+
+    public String[] convertTextToArray(String file_name, Path articlesDirectory) throws IOException {
         /*
          * This class converts the original text file of an article into a String[] array.
          * Then it returns the array for use by other classes.
          */
-        //Establish path
-        String path = ("src/articles/" + file_name);
-
         //Read the entire file content into a single String.
-        String fileContent = Files.readString(Path.of(path));
+        String fileContent = Files.readString(articlesDirectory.resolve(file_name));
         if (fileContent.isBlank()) {
             return new String[0];
         }
